@@ -1,0 +1,36 @@
+version: '3.8'
+
+services:
+  backend:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: todo-app-backend
+    ports:
+      - "8000:8000"
+    environment:
+      # Database (Neon PostgreSQL)
+      - DATABASE_URL=${DATABASE_URL}
+
+      # JWT Authentication
+      - JWT_SECRET_KEY=${JWT_SECRET_KEY}
+      - JWT_ALGORITHM=HS256
+      - JWT_EXPIRE_HOURS=24
+
+      # Cohere AI (Phase III)
+      - COHERE_API_KEY=${COHERE_API_KEY}
+      - COHERE_MODEL=command-a-03-2025
+    env_file:
+      - .env
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 10s
+
+# Optional: Add network for multi-container setup
+networks:
+  default:
+    name: todo-app-network
